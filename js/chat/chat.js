@@ -179,6 +179,7 @@ clearButton.addEventListener("click", async () => {
 
 welcome();
 updateControls();
+startButton.click();
 if (!globalThis.isSecureContext || !navigator.gpu) {
   startButton.disabled = true;
   showStatus("On-device AI needs WebGPU. Try an up-to-date desktop Chrome or Edge with hardware acceleration enabled, over HTTPS or localhost. You can continue browsing the site.", true);

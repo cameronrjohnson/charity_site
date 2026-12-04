@@ -67,6 +67,8 @@ function updateDisabled() {
   document.querySelectorAll("[data-auth-hint]").forEach((hint) => {
     hint.hidden = Boolean(userId);
   });
+  const savedSection = document.querySelector("#saved-charities");
+  if (savedSection) savedSection.hidden = !userId;
 }
 
 function renderFavorites() {

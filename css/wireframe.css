@@ -197,8 +197,7 @@ body.home-page > main { display: flex; flex: 1; flex-direction: column; }
 .chat-composer textarea { flex: 1; min-width: 0; min-height: 54px; max-height: 160px; resize: vertical; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 14px; }
 .chat-composer button { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; padding: 0; cursor: pointer; }
 .chat-composer-meta { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 24px 8px; color: var(--plum); font-size: 11px; }
-.chat-attribution { margin-left: auto; text-decoration: none; }
-.chat-attribution:hover { text-decoration: underline; }
+.chat-reset { margin-left: auto; }
 .chat-composer-meta .chat-reset { flex-basis: 30px; width: 30px; height: 30px; margin-left: 0; border: 0; }
 .chat-window [hidden] { display: none; }
 .chat-popup { position: fixed; inset: auto 24px 166px auto; z-index: 20; flex-direction: column; width: min(440px, calc(100% - 32px)); height: min(700px, calc(100dvh - 190px)); max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: 0 8px 32px rgb(40 45 48 / 18%); }
