@@ -1,4 +1,4 @@
-# Charity Finder
+﻿# Charity Finder
 
 A static charity-finding website using HTML, CSS, JavaScript modules, and Supabase for authentication and user data. No build step or React setup is currently required.
 
@@ -34,9 +34,9 @@ Live charity search uses the [Every.org Nonprofit Search API](https://docs.every
 
 One-time setup:
 
-1. Sign in at <https://www.every.org/developer> and create an API key. Copy the **public** key (`pk_live_...`). Never use the private key (`sk_live_...`) anywhere in this project — it belongs only on a backend.
-2. In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**, name it `EVERY_ORG_API_KEY`, and paste the public key as the value.
-3. Open **Settings → Pages** and set **Source** to **GitHub Actions** so the workflow (not branch serving) performs deployments.
+1. Sign in at <https://www.every.org/developer> and create an API key. Copy the **public** key (`pk_live_...`). Never use the private key (`sk_live_...`) anywhere in this project â€” it belongs only on a backend.
+2. In the GitHub repository, open **Settings â†’ Secrets and variables â†’ Actions â†’ New repository secret**, name it `EVERY_ORG_API_KEY`, and paste the public key as the value.
+3. Open **Settings â†’ Pages** and set **Source** to **GitHub Actions** so the workflow (not branch serving) performs deployments.
 
 Every push to `main` then deploys the site with the key included. Note that an Every.org public key is designed for client-side use and is visible in the deployed site's JavaScript; the secret keeps it out of the source code, not out of the browser.
 
@@ -47,7 +47,7 @@ For local development, paste your public key into [js/charity/charity-api-key.js
 From the project root:
 
 ```powershell
-node --experimental-vm-modules --test tests/*.test.mjs
+npm test
 ```
 
 This runs data-access, account-navigation, and chat-engine tests. Navigation tests include deployment under a GitHub Pages project subfolder. Chat tests use a mocked inference engine to exercise streaming, context, validation, stopping, and recovery without downloading a model. Database setup and SQL test instructions are in [the proposal](PROJECT_PROPOSAL.md#user-data-setup).
