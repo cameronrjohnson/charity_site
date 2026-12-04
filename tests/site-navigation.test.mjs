@@ -6,7 +6,7 @@ import vm from "node:vm";
 const authSource = await readFile(new URL("../js/auth.js", import.meta.url), "utf8");
 
 for (const basePath of ["/", "/charity_site/"]) {
-  for (const page of ["index.html", "pages/chat.html", "pages/login.html", "pages/profile.html"]) {
+  for (const page of ["index.html", "pages/chat/chat.html", "pages/account/login.html", "pages/account/profile.html"]) {
     test(`account navigation works from ${basePath}${page}`, async () => {
       const attributes = new Map();
       const loginLink = {
@@ -35,18 +35,18 @@ for (const basePath of ["/", "/charity_site/"]) {
       await module.link(() => client);
       await module.evaluate();
 
-      assert.equal(loginLink.href, `https://example.com${basePath}pages/login.html`);
+      assert.equal(loginLink.href, `https://example.com${basePath}pages/account/login.html`);
       assert.equal(loginLink.textContent, "Log in");
-      assert.equal(attributes.get("aria-current"), page === "pages/login.html" ? "page" : undefined);
+      assert.equal(attributes.get("aria-current"), page === "pages/account/login.html" ? "page" : undefined);
 
       sessionChanged("SIGNED_IN", { user: { email: "member@example.com" } });
-      assert.equal(loginLink.href, `https://example.com${basePath}pages/profile.html`);
+      assert.equal(loginLink.href, `https://example.com${basePath}pages/account/profile.html`);
       assert.equal(loginLink.textContent, "Your profile");
-      assert.equal(attributes.get("aria-current"), page === "pages/profile.html" ? "page" : undefined);
+      assert.equal(attributes.get("aria-current"), page === "pages/account/profile.html" ? "page" : undefined);
 
       sessionChanged("SIGNED_OUT", null);
-      assert.equal(loginLink.href, `https://example.com${basePath}pages/login.html`);
-      assert.equal(attributes.get("aria-current"), page === "pages/login.html" ? "page" : undefined);
+      assert.equal(loginLink.href, `https://example.com${basePath}pages/account/login.html`);
+      assert.equal(attributes.get("aria-current"), page === "pages/account/login.html" ? "page" : undefined);
     });
   }
 }

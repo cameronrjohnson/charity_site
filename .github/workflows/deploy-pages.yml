@@ -28,7 +28,7 @@ jobs:
         env:
           EVERY_ORG_API_KEY: ${{ secrets.EVERY_ORG_API_KEY }}
         run: |
-          printf 'export const EVERY_ORG_API_KEY = "%s";\n' "$EVERY_ORG_API_KEY" > js/charity-api-key.js
+          printf 'export const EVERY_ORG_API_KEY = "%s";\n' "$EVERY_ORG_API_KEY" > js/charity/charity-api-key.js
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

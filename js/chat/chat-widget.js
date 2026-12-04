@@ -31,7 +31,7 @@ function createPanel() {
   toolbar.append(closeButton);
   frame = document.createElement("iframe");
   frame.title = "Charity Finder chat";
-  frame.src = new URL("../pages/chat.html?embedded=1", import.meta.url).href;
+  frame.src = new URL("../../pages/chat/chat.html?embedded=1", import.meta.url).href;
   frame.addEventListener("load", () => sendContext());
   panel.append(toolbar, frame);
   document.body.append(panel);

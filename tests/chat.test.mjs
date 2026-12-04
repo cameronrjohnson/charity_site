@@ -5,10 +5,8 @@ import vm from "node:vm";
 
 async function setup(initializationFailures = 0, getPageContext = () => null) {
   const context = vm.createContext({});
-  const registry = new vm.SourceTextModule(await readFile(new URL("../js/charities.js", import.meta.url), "utf8"), { context });
-  await registry.link(() => { throw new Error("Unexpected registry import"); });
-  const module = new vm.SourceTextModule(await readFile(new URL("../js/chat-engine.js", import.meta.url), "utf8"), { context });
-  await module.link(() => registry);
+  const module = new vm.SourceTextModule(await readFile(new URL("../js/chat/chat-engine.js", import.meta.url), "utf8"), { context });
+  await module.link((specifier) => { throw new Error(`Unexpected import: ${specifier}`); });
   await module.evaluate();
   const calls = [];
   let failure = false;
@@ -43,16 +41,16 @@ test("chat requires loading and rejects blank or oversized input", async () => {
   assert.equal(calls.length, 0);
 });
 
-test("chat streams actual model output with charity facts and recent history", async () => {
+test("chat streams actual model output with directory guidance and recent history", async () => {
   const { chat, calls } = await setup();
   await chat.load();
   const updates = [];
   const result = await chat.reply("  Help me choose  ", (text) => updates.push(text));
   assert.equal(result.text, "Check official reports.");
   assert.deepEqual(updates, ["Check ", "Check official reports."]);
-  assert.match(calls[0].messages[0].content, /Direct Relief/);
+  assert.match(calls[0].messages[0].content, /Every\.org/);
   assert.match(calls[0].messages[0].content, /cannot browse/);
-  assert.match(calls[0].messages[0].content, /recommend ONLY DonorsChoose/);
+  assert.match(calls[0].messages[0].content, /Do not name specific organizations/);
   assert.equal(calls[0].messages[1].content, "Help me choose");
   await chat.reply("What about education?");
   assert.equal(calls[1].messages[2].content, result.text);
@@ -115,7 +113,7 @@ test("each reply gets fresh, bounded page context without unrelated fields", asy
 });
 
 async function contextReader() {
-  const module = new vm.SourceTextModule(await readFile(new URL("../js/chat-context.js", import.meta.url), "utf8"), {
+  const module = new vm.SourceTextModule(await readFile(new URL("../js/chat/chat-context.js", import.meta.url), "utf8"), {
     context: vm.createContext({ URL }),
   });
   await module.link(() => { throw new Error("Unexpected context import"); });
@@ -141,7 +139,7 @@ test("charity context reads only public profile text and bounds its length", asy
   const getContext = await contextReader();
   let selected;
   const context = getContext({
-    URL: "https://example.com/charity_site/pages/charity-direct-relief.html?private=secret",
+    URL: "https://example.com/charity_site/pages/charity/charity.html?id=directrelief&private=secret",
     title: "Direct Relief | Charity Finder",
     querySelector: () => ({ textContent: " Direct\n Relief. " }),
     querySelectorAll: (selector) => {
@@ -156,18 +154,18 @@ test("charity context reads only public profile text and bounds its length", asy
   assert.doesNotMatch(JSON.stringify(context), /secret/);
 });
 
-test("quiz context includes the prototype's limitations instead of assuming saved answers", async () => {
+test("quiz context reads only public question text", async () => {
   const getContext = await contextReader();
   let selected;
   const context = getContext({
-    URL: "https://example.com/pages/quiz-focus.html",
+    URL: "https://example.com/pages/quiz/quiz-focus.html",
     title: "Quiz | Charity Finder",
     querySelector: () => ({ textContent: "What impact matters?" }),
     querySelectorAll: (selector) => {
       selected = selector;
-      return [{ textContent: "This prototype does not save answers or personalize recommendations." }];
+      return [{ textContent: "Pick the answer that sounds closest." }];
     },
   });
-  assert.match(selected, /quiz-footnote/);
-  assert.match(context.summary, /does not save answers/);
+  assert.match(selected, /quiz-hint/);
+  assert.match(context.summary, /sounds closest/);
 });

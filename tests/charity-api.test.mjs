@@ -7,7 +7,7 @@ import {
   isApiConfigured,
   searchCauses,
   searchCharities,
-} from "../js/charity-api.js";
+} from "../js/charity/charity-api.js";
 
 const TEST_KEY = "pk_test_1234567890";
 
@@ -16,7 +16,9 @@ test("isApiConfigured accepts public keys and rejects placeholders", () => {
   assert.equal(isApiConfigured("pk_live_abc123"), true);
   assert.equal(isApiConfigured("YOUR_EVERY_ORG_PUBLIC_KEY"), false);
   assert.equal(isApiConfigured(""), false);
-  assert.equal(isApiConfigured(undefined), false);
+  // null does not trigger the default parameter, so this never depends on a
+  // developer's local key in js/charity/charity-api-key.js.
+  assert.equal(isApiConfigured(null), false);
 });
 
 test("buildSearchUrl encodes the term and includes the key", () => {

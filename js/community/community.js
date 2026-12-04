@@ -1,5 +1,4 @@
-import { supabase } from "./supabase-client.js";
-import { charities } from "./charities.js";
+import { supabase } from "../supabase-client.js";
 import {
   getComments, postComment, deleteComment, setCommentLiked, getFavorites, setFavorite,
 } from "./community-data.js";
@@ -37,7 +36,7 @@ if (discussion) {
     <form class="comment-form" id="comment-form">
       <label for="comment-text">Add to the conversation</label>
       <textarea id="comment-text" placeholder="Share a question or reflection..." maxlength="2000" required disabled></textarea>
-      <span class="comments-notice">Up to 2,000 characters. <span data-auth-hint><a href="login.html">Sign in</a> to post, like, or save.</span></span>
+      <span class="comments-notice">Up to 2,000 characters. <span data-auth-hint><a href="../account/login.html">Sign in</a> to post, like, or save.</span></span>
       <button type="submit" data-community-action disabled>Post comment</button>
     </form>`;
 }
@@ -62,7 +61,7 @@ function updateDisabled() {
     button.disabled = busy || (!userId && !["comments-more", "comments-reload"].includes(button.id));
   });
   favoriteButtons.forEach((button) => {
-    button.disabled = busy || !userId || !favoritesReady;
+    button.disabled = busy || !userId || !favoritesReady || !button.dataset.favorite;
   });
   if (commentText) commentText.disabled = busy || !userId;
   document.querySelectorAll("[data-auth-hint]").forEach((hint) => {
@@ -87,19 +86,15 @@ function renderFavorites() {
     } else {
       const list = document.createElement("ul");
       for (const favorite of favorites) {
-        const charity = charities[favorite.charity_id];
-        if (!charity) {
-          message("A saved charity is not recognized by this version of the site.", true);
-          continue;
-        }
+        const name = favorite.charity_name || favorite.charity_id;
         const item = document.createElement("li");
         const link = document.createElement("a");
-        link.href = charity.href;
-        link.textContent = charity.name;
+        link.href = `../charity/charity.html?id=${encodeURIComponent(favorite.charity_id)}`;
+        link.textContent = name;
         const remove = actionButton("Remove", () => runAction(
           () => setFavorite(favorite.charity_id, false), "Charity removed from saved.",
         ));
-        remove.setAttribute("aria-label", `Remove ${charity.name} from saved charities`);
+        remove.setAttribute("aria-label", `Remove ${name} from saved charities`);
         item.append(link, remove);
         list.append(item);
       }
@@ -214,8 +209,9 @@ favoriteButtons.forEach((button) => {
   button.dataset.communityAction = "";
   button.addEventListener("click", () => {
     const charityId = button.dataset.favorite;
+    if (!charityId) return;
     const saved = favorites.some((favorite) => favorite.charity_id === charityId);
-    runAction(() => setFavorite(charityId, !saved),
+    runAction(() => setFavorite(charityId, !saved, button.dataset.favoriteName || ""),
       saved ? "Charity removed from saved." : "Charity saved for later.");
   });
 });

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Recommend a charity to feature in the Charity Finder directory.">
+  <title>Recommend a charity | Charity Finder</title>
+  <link rel="stylesheet" href="../../css/wireframe.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">CF</span><span>Charity Finder</span></a><nav class="primary-nav" aria-label="Main navigation"><a href="../../index.html">Home</a><a href="../charity/charities.html">Charities</a><a href="../quiz/quiz.html">Take the quiz</a></nav><a class="login-link" href="../account/login.html">Log in</a></header>
+  <main id="main" class="page-main account-profile">
+    <div class="page-heading"><p class="eyebrow">Your account</p><h1>Recommend a <span>charity.</span></h1><p>Can't find a charity in the directory, or have an idea we should feature? Send us a recommendation.</p></div>
+    <section class="charity-suggest" id="charity-suggest" aria-labelledby="suggest-title">
+      <h2 id="suggest-title">Send a recommendation</h2>
+      <p><span id="suggest-signin-hint"><a href="../account/login.html">Sign in</a> to send one.</span></p>
+      <form id="suggest-form">
+        <label class="field-label" for="suggest-name">Charity name</label>
+        <input id="suggest-name" name="charity" type="text" maxlength="200" required disabled>
+        <label class="field-label" for="suggest-website">Website (optional)</label>
+        <input id="suggest-website" name="website" type="url" maxlength="200" placeholder="https://example.org" disabled>
+        <label class="field-label" for="suggest-details">Anything else we should know? (optional)</label>
+        <textarea id="suggest-details" name="details" maxlength="1000" placeholder="What the charity does, where it works, why it belongs here..." disabled></textarea>
+        <button type="submit" id="suggest-submit" disabled>Send recommendation</button>
+      </form>
+      <h3>Your recommendations</h3>
+      <div id="suggest-list" aria-live="polite"><p>Checking your sign-in status...</p></div>
+      <p class="community-status" id="suggest-status" role="status" aria-live="polite"></p>
+    </section>
+    <p><a class="back-link" href="../account/profile.html">&#8592; Back to your profile</a></p>
+    <noscript>Enable JavaScript to recommend a charity.</noscript>
+  </main>
+  <footer class="site-footer"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">CF</span><span>Charity Finder</span></a><span>Explore carefully. Give thoughtfully.</span></footer>
+  <a class="chat-fab" href="../chat/chat.html" aria-label="Open AI chat" title="Open AI chat"><span class="chat-icon" aria-hidden="true"></span><span>AI chat</span></a>
+  <script type="module" src="../../js/auth.js"></script>
+  <script type="module" src="../../js/chat/chat-widget.js"></script>
+  <script type="module" src="../../js/community/suggestions.js"></script>
+</body>
+</html>

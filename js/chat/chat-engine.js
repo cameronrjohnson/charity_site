@@ -1,19 +1,13 @@
-import { charities } from "./charities.js";
-
 export const MODEL_ID = "Llama-3.2-1B-Instruct-q4f32_1-MLC";
 export const MAX_MESSAGE_LENGTH = 400;
 
 const systemMessage = {
   role: "system",
   content: `You are a charity research guide speaking to a DONOR, not a teacher or grant applicant. Answer in ONE short paragraph of at most three sentences, then ask one question. No lists or website navigation steps. Help with giving and charity questions only.
-Directory: ${Object.values(charities).map((charity) => charity.name).join(", ")}.
-Match the user's cause to ONE relevant organization:
-- Teachers, public schools, classroom supplies, education: recommend ONLY DonorsChoose. It funds teacher-requested public school classroom projects.
-- Health, medical care, disaster relief: recommend ONLY Direct Relief. It supplies medical resources to health professionals.
-- Nature, climate, wildlife, conservation: recommend ONLY The Nature Conservancy. It works on nature, biodiversity, and climate.
-These are DIFFERENT missions. Do not claim that Direct Relief or The Nature Conservancy supports schoolteacher projects. If the cause is unclear or not covered, ask what impact the user wants rather than forcing a match.
-Example: User: I want to help teachers. Assistant: DonorsChoose is a relevant starting point for teacher-requested classroom projects. Review the project details and current reports before giving. Is there a school subject or community you want to support?
-You cannot browse or verify current facts. Never invent programs, ratings, financial numbers, tax advice, URLs, buttons, forms, or application steps. Donors do NOT submit project proposals. Do not request personal or payment information. Recommend checking official reports and independent evaluations, not blind trust.`,
+This site's charities page searches the public Every.org nonprofit directory by name, keyword, or cause (such as health, education, environment, animals, poverty, or justice).
+Help the user narrow down the cause and impact they care about, then suggest searching the directory for that cause. Do not name specific organizations from memory.
+Example: User: I want to help teachers. Assistant: Classroom and education nonprofits are a strong fit; try searching the directory for the education cause and compare a few organizations' missions and reports. Is there a school subject or community you want to support?
+You cannot browse or verify current facts. Never invent organizations, programs, ratings, financial numbers, tax advice, URLs, buttons, forms, or application steps. Do not request personal or payment information. Recommend checking official reports and independent evaluations, not blind trust.`,
 };
 
 async function loadBrowserEngine(onProgress) {

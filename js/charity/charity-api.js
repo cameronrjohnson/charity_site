@@ -1,7 +1,7 @@
 // Client for the Every.org Nonprofit Search API: https://docs.every.org/docs/endpoints/nonprofits
 // Every.org public keys are designed for client-side use and are not secrets,
 // but private keys must never appear here. Get a public key (pk_live_...) at
-// https://www.every.org/developer. The key lives in js/charity-api-key.js,
+// https://www.every.org/developer. The key lives in js/charity/charity-api-key.js,
 // which deployment fills in from the EVERY_ORG_API_KEY GitHub Actions secret.
 import { EVERY_ORG_API_KEY } from "./charity-api-key.js";
 export { EVERY_ORG_API_KEY };
@@ -10,8 +10,9 @@ const API_BASE = "https://partners.every.org/v0.2";
 const MAX_RESULTS = 50;
 
 // Causes accepted by the search endpoint; see https://docs.every.org/docs/types#causes
+// Note: the directory tags arts organizations with "art" (singular).
 export const searchCauses = Object.freeze([
-  "animals", "arts", "education", "environment", "health",
+  "animals", "art", "education", "environment", "health",
   "humans", "justice", "poverty", "research", "religion",
 ]);
 
@@ -46,7 +47,7 @@ function normalizeNonprofit(nonprofit) {
 export async function searchCharities(term, options = {}) {
   const { fetchImpl = fetch, signal, ...urlOptions } = options;
   if (!isApiConfigured(urlOptions.apiKey ?? EVERY_ORG_API_KEY)) {
-    throw new Error("Charity search is not configured yet. Add an Every.org public API key in js/charity-api-key.js.");
+    throw new Error("Charity search is not configured yet. Add an Every.org public API key in js/charity/charity-api-key.js.");
   }
   const response = await fetchImpl(buildSearchUrl(term, urlOptions), { signal });
   if (!response.ok) throw new Error(`Charity search failed (status ${response.status}).`);
@@ -71,7 +72,7 @@ function text(value) {
 export async function getNonprofit(identifier, options = {}) {
   const { fetchImpl = fetch, signal, apiKey = EVERY_ORG_API_KEY } = options;
   if (!isApiConfigured(apiKey)) {
-    throw new Error("Charity profiles are not configured yet. Add an Every.org public API key in js/charity-api-key.js.");
+    throw new Error("Charity profiles are not configured yet. Add an Every.org public API key in js/charity/charity-api-key.js.");
   }
   const response = await fetchImpl(buildNonprofitUrl(identifier, { apiKey }), { signal });
   if (response.status === 404) throw new Error("That charity was not found in the Every.org directory.");

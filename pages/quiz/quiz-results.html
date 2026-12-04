@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Quiz results linking to a live search of the Every.org nonprofit directory.">
+  <title>Your starting point | Charity Finder</title>
+  <link rel="stylesheet" href="../../css/wireframe.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">CF</span><span>Charity Finder</span></a><nav class="primary-nav" aria-label="Main navigation"><a href="../../index.html">Home</a><a href="../charity/charities.html">Charities</a><a href="../quiz/quiz.html" aria-current="page">Take the quiz</a></nav><a class="login-link" href="../account/login.html">Log in</a></header>
+  <main id="main" class="page-main">
+    <a class="back-link" href="../quiz/quiz.html">&#8592; Retake the quiz</a>
+    <div class="page-heading result-heading">
+      <p class="eyebrow">Your starting point</p>
+      <h1>Explore charities for <span id="quiz-results-cause">your cause.</span></h1>
+      <p class="quiz-results-summary" id="quiz-results-summary" hidden></p>
+      <p>We turned your answers into a live search of the Every.org nonprofit directory. Treat the results as starting points for your own research, not endorsements.</p>
+    </div>
+    <div class="action-row">
+      <a class="button-link" id="quiz-results-directory" href="../charity/charities.html">Search the directory <span aria-hidden="true">&#8594;</span></a>
+      <a class="quiet-link" href="../chat/chat.html">Still deciding? Ask the AI assistant</a>
+    </div>
+    <section class="charity-search" aria-labelledby="quiz-results-title">
+      <h2 id="quiz-results-title">Top matches</h2>
+      <p class="community-status" id="quiz-results-status" role="status" aria-live="polite"></p>
+      <ol class="charity-search-results" id="quiz-results-list" aria-label="Matching charities"></ol>
+    </section>
+    <aside class="research-note"><strong>Keep exploring</strong><p>Compare each organization's mission, programs, financial reports, and independent evaluations before making a decision.</p></aside>
+  </main>
+  <footer class="site-footer"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">CF</span><span>Charity Finder</span></a><span>Explore carefully. Give thoughtfully.</span></footer>
+  <a class="chat-fab" href="../chat/chat.html" aria-label="Open AI chat" title="Open AI chat"><span class="chat-icon" aria-hidden="true"></span><span>AI chat</span></a>
+  <script type="module" src="../../js/auth.js"></script>
+  <script type="module" src="../../js/chat/chat-widget.js"></script>
+  <script type="module" src="../../js/quiz.js"></script>
+</body>
+</html>

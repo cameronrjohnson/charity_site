@@ -22,13 +22,18 @@ select is((select user_id::text from public.comments where id = current_setting(
 select throws_ok($$insert into public.comments (charity_id, body) values ('direct-relief', E' \t\n\r')$$, '23514', null, 'Whitespace-only comments are rejected');
 select throws_ok($$insert into public.comments (charity_id, body) values ('direct-relief', repeat('x', 2001))$$, '23514', null, 'Overlong comments are rejected');
 select lives_ok($$insert into public.comments (charity_id, body) values ('donorschoose', repeat('x', 2000))$$, 'A 2,000-character comment is allowed');
-select throws_ok($$insert into public.comments (charity_id, body) values ('not-a-charity', 'Test')$$, '22P02', null, 'Unknown charity IDs are rejected');
+select throws_ok($$insert into public.comments (charity_id, body) values ('Not A Charity!', 'Test')$$, '23514', null, 'Malformed charity IDs are rejected');
 select throws_ok($$insert into public.comments (charity_id, body, user_id) values ('direct-relief', 'Forged', current_setting('test.user_b')::uuid)$$, '42501', null, 'Cannot forge a comment author');
 select throws_ok($$update public.comments set body = 'Changed'$$, '42501', null, 'Comment updates are not granted');
 
 select lives_ok($$insert into public.favorites (charity_id) values ('direct-relief')$$, 'User can save a charity');
 select throws_ok($$insert into public.favorites (charity_id) values ('direct-relief')$$, '23505', null, 'Cannot save the same charity twice');
 select throws_ok($$insert into public.favorites (charity_id, user_id) values ('donorschoose', current_setting('test.user_b')::uuid)$$, '42501', null, 'Cannot create favorites for another user');
+select lives_ok($$insert into public.favorites (charity_id, charity_name) values ('everyorg-slug-example', 'Example Charity')$$, 'Favorites can store a display name');
+select throws_ok($$insert into public.favorites (charity_id) values ('Bad Slug')$$, '23514', null, 'Malformed favorite charity IDs are rejected');
+select throws_ok($$insert into public.favorites (charity_id, charity_name) values ('another-charity', E' \t')$$, '23514', null, 'Whitespace-only charity names are rejected');
+select throws_ok($$insert into public.favorites (charity_id, charity_name) values ('another-charity', repeat('x', 201))$$, '23514', null, 'Overlong charity names are rejected');
+delete from public.favorites where charity_id = 'everyorg-slug-example';
 
 select set_config('request.jwt.claim.sub', current_setting('test.user_b'), true);
 select is((select count(*) from public.favorites), 0::bigint, 'Another user cannot read private favorites');

@@ -13,6 +13,11 @@ const loginTitleAccent = document.querySelector("#login-title-accent");
 const signedInView = document.querySelector("#signed-in-view");
 const signedInEmail = document.querySelector("#signed-in-email");
 const logoutButton = document.querySelector("#auth-logout");
+const resetButton = document.querySelector("#auth-reset");
+const resetText = document.querySelector("#auth-reset-text");
+const recoveryForm = document.querySelector("#recovery-form");
+const recoveryPassword = document.querySelector("#recovery-password");
+const recoverySubmit = document.querySelector("#recovery-submit");
 
 let isSignUp = false;
 
@@ -35,7 +40,7 @@ function clearMessage() {
 function renderSession(session) {
   if (loginLink) {
     loginLink.textContent = session ? "Your profile" : "Log in";
-    loginLink.href = new URL(session ? "../pages/profile.html" : "../pages/login.html", import.meta.url).href;
+    loginLink.href = new URL(session ? "../pages/account/profile.html" : "../pages/account/login.html", import.meta.url).href;
     loginLink.removeAttribute("aria-current");
     if (window.location.pathname.endsWith(session ? "/profile.html" : "/login.html")) {
       loginLink.setAttribute("aria-current", "page");
@@ -44,6 +49,7 @@ function renderSession(session) {
 
   if (authForm) authForm.hidden = Boolean(session);
   if (authToggleText) authToggleText.hidden = Boolean(session);
+  if (resetText) resetText.hidden = Boolean(session) || isSignUp;
   if (signedInView) signedInView.hidden = !session;
   if (signedInEmail) signedInEmail.textContent = session?.user.email ?? "";
   if (loginIntro && session) loginIntro.textContent = "Your account is ready.";
@@ -70,6 +76,7 @@ function setSignUpMode(signUp) {
     authToggleText.firstChild.textContent = signUp ? "Already have an account? " : "New here? ";
   }
   if (authToggle) authToggle.textContent = signUp ? "Log in" : "Create account";
+  if (resetText) resetText.hidden = signUp;
   if (passwordInput) passwordInput.autocomplete = signUp ? "new-password" : "current-password";
 }
 
@@ -122,7 +129,53 @@ logoutButton?.addEventListener("click", async () => {
   }
 });
 
-supabase.auth.onAuthStateChange((_event, session) => renderSession(session));
+resetButton?.addEventListener("click", async () => {
+  clearMessage();
+  const email = emailInput?.value.trim();
+  if (!email) {
+    showMessage("Enter your email address above, then choose the reset link again.", "error");
+    return;
+  }
+  resetButton.disabled = true;
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: new URL("../pages/account/login.html", import.meta.url).href,
+    });
+    if (error) throw error;
+    showMessage("Password reset email sent. Follow the link in it to choose a new password.");
+  } catch (error) {
+    showMessage(error.message || "Could not send the reset email. Please try again.", "error");
+  } finally {
+    resetButton.disabled = false;
+  }
+});
+
+recoveryForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearMessage();
+  recoverySubmit.disabled = true;
+  try {
+    const { error } = await supabase.auth.updateUser({ password: recoveryPassword.value });
+    if (error) throw error;
+    recoveryForm.hidden = true;
+    recoveryPassword.value = "";
+    showMessage("Your password was updated and you are signed in.");
+  } catch (error) {
+    showMessage(error.message || "Could not update your password. Please try again.", "error");
+  } finally {
+    recoverySubmit.disabled = false;
+  }
+});
+
+supabase.auth.onAuthStateChange((event, session) => {
+  renderSession(session);
+  // Arriving from a password reset email: let the user choose a new password.
+  if (event === "PASSWORD_RECOVERY" && recoveryForm) {
+    recoveryForm.hidden = false;
+    showMessage("Choose a new password to finish resetting your account.");
+    recoveryPassword?.focus();
+  }
+});
 
 const { data, error } = await supabase.auth.getSession();
 if (error) {

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Charity profile with details from the Every.org directory.">
   <title>Charity profile | Charity Finder</title>
-  <link rel="stylesheet" href="../css/wireframe.css">
+  <link rel="stylesheet" href="../../css/wireframe.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">CF</span><span>Charity Finder</span></a><nav class="primary-nav" aria-label="Main navigation"><a href="../index.html">Home</a><a href="charities.html" aria-current="page">Charities</a><a href="quiz.html">Take the quiz</a></nav><a class="login-link" href="login.html">Log in</a></header>
+  <header class="site-header"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">CF</span><span>Charity Finder</span></a><nav class="primary-nav" aria-label="Main navigation"><a href="../../index.html">Home</a><a href="../charity/charities.html" aria-current="page">Charities</a><a href="../quiz/quiz.html">Take the quiz</a></nav><a class="login-link" href="../account/login.html">Log in</a></header>
   <main id="main" class="page-main charity-profile">
-    <a class="back-link" href="charities.html">&#8592; All charities</a>
+    <a class="back-link" href="../charity/charities.html">&#8592; All charities</a>
     <p class="community-status" id="charity-profile-status" role="status" aria-live="polite">Loading charity profile...</p>
     <section class="profile-hero" id="charity-profile-hero" hidden>
       <div>
@@ -35,12 +35,16 @@
         <ul id="charity-profile-facts"></ul>
       </aside>
     </div>
+    <div class="favorite-controls" id="charity-profile-actions" hidden><button type="button" data-favorite="" aria-pressed="false" disabled>Save charity</button><a href="../charity/charities.html#saved-charities">Your saved charities</a></div>
+    <p class="community-status" id="community-status" role="status" aria-live="polite"></p>
+    <section class="comments-section" data-discussion aria-labelledby="comments-title" hidden><h2 id="comments-title">Comments</h2><p>Loading discussion...</p><noscript>Enable JavaScript to view comments and save charities.</noscript></section>
     <noscript>Enable JavaScript to load this charity profile.</noscript>
   </main>
-  <footer class="site-footer"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">CF</span><span>Charity Finder</span></a><span>Profile details provided by the Every.org directory.</span></footer>
-  <a class="chat-fab" href="chat.html" aria-label="Open AI chat" title="Open AI chat"><span class="chat-icon" aria-hidden="true"></span><span>AI chat</span></a>
-  <script type="module" src="../js/auth.js"></script>
-  <script type="module" src="../js/chat-widget.js"></script>
-  <script type="module" src="../js/charity-profile.js"></script>
+  <footer class="site-footer"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">CF</span><span>Charity Finder</span></a><span>Explore carefully. Give thoughtfully.</span></footer>
+  <a class="chat-fab" href="../chat/chat.html" aria-label="Open AI chat" title="Open AI chat"><span class="chat-icon" aria-hidden="true"></span><span>AI chat</span></a>
+  <script type="module" src="../../js/auth.js"></script>
+  <script type="module" src="../../js/chat/chat-widget.js"></script>
+  <script type="module" src="../../js/charity/charity-profile.js"></script>
+  <script type="module" src="../../js/community/community.js"></script>
 </body>
 </html>

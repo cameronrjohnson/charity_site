@@ -1,4 +1,4 @@
-import { supabase } from "./supabase-client.js";
+import { supabase } from "../supabase-client.js";
 import { getProfile, updateUsername } from "./community-data.js";
 
 const form = document.querySelector("#profile-form");

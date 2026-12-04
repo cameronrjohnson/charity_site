@@ -1,4 +1,4 @@
-// Renders pages/charity.html for any nonprofit using the Every.org details API.
+// Renders pages/charity/charity.html for any nonprofit using the Every.org details API.
 // The charity is chosen with an `id` query parameter (slug, EIN, or nonprofit ID),
 // e.g. charity.html?id=redcross
 import { getNonprofit, isApiConfigured } from "./charity-api.js";
@@ -16,6 +16,31 @@ const websiteLink = document.querySelector("#charity-profile-website");
 const everyOrgLink = document.querySelector("#charity-profile-everyorg");
 const imageEl = document.querySelector("#charity-profile-image");
 const factsList = document.querySelector("#charity-profile-facts");
+const actions = document.querySelector("#charity-profile-actions");
+const favoriteButton = document.querySelector("#charity-profile-actions [data-favorite]");
+const discussion = document.querySelector("[data-discussion]");
+
+// Tolerate stray trailing slashes or whitespace that creep into shared URLs.
+const identifier = (new URLSearchParams(window.location.search).get("id") || "")
+  .trim()
+  .replace(/\/+$/, "")
+  .toLowerCase();
+// Mirrors the database check constraint on saved charity_id values.
+const identifierIsValid = /^[a-z0-9][a-z0-9-]{0,119}$/.test(identifier);
+
+// Wire the save button and comments to this charity before community.js
+// (loaded after this module) reads their data attributes.
+if (identifierIsValid) {
+  if (favoriteButton) favoriteButton.dataset.favorite = identifier;
+  if (actions) actions.hidden = false;
+  if (discussion) {
+    discussion.dataset.charity = identifier;
+    discussion.hidden = false;
+  }
+} else {
+  actions?.remove();
+  discussion?.remove();
+}
 
 function setStatus(text, isError = false) {
   if (!status) return;
@@ -66,22 +91,19 @@ function render(charity) {
   if (!factsList.childNodes.length) {
     addFact("Directory", "Listed on Every.org");
   }
+  if (favoriteButton) favoriteButton.dataset.favoriteName = charity.name;
   hero.hidden = false;
   body.hidden = false;
   setStatus("");
 }
 
 async function loadProfile() {
-  // Tolerate stray trailing slashes or whitespace that creep into shared URLs.
-  const identifier = (new URLSearchParams(window.location.search).get("id") || "")
-    .trim()
-    .replace(/\/+$/, "");
-  if (!identifier) {
+  if (!identifierIsValid) {
     setStatus("No charity selected. Search the directory on the charities page, then choose a result.", true);
     return;
   }
   if (!isApiConfigured()) {
-    setStatus("Charity profiles are not configured yet. Add an Every.org public API key in js/charity-api-key.js.", true);
+    setStatus("Charity profiles are not configured yet. Add an Every.org public API key in js/charity/charity-api-key.js.", true);
     return;
   }
   try {

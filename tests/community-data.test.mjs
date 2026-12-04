@@ -27,14 +27,13 @@ async function setup(result = { data: [], error: null }) {
   const client = new vm.SyntheticModule(["supabase"], function () {
     this.setExport("supabase", supabase);
   }, { context });
-  const registry = new vm.SourceTextModule(
-    await readFile(new URL("../js/charities.js", import.meta.url), "utf8"), { context },
-  );
-  await registry.link(() => { throw new Error("Unexpected registry import"); });
   const module = new vm.SourceTextModule(
-    await readFile(new URL("../js/community-data.js", import.meta.url), "utf8"), { context },
+    await readFile(new URL("../js/community/community-data.js", import.meta.url), "utf8"), { context },
   );
-  await module.link((specifier) => specifier === "./supabase-client.js" ? client : registry);
+  await module.link((specifier) => {
+    if (specifier === "../supabase-client.js") return client;
+    throw new Error(`Unexpected import: ${specifier}`);
+  });
   await module.evaluate();
   return { api: module.namespace, calls };
 }
@@ -47,12 +46,13 @@ test("posting trims body and never supplies a user ID", async () => {
   ]);
 });
 
-test("blank, overlong and unknown-charity comments never reach the database", async () => {
+test("blank, overlong and invalid-charity comments never reach the database", async () => {
   const { api, calls } = await setup();
   await assert.rejects(api.postComment("direct-relief", " \t\n"), /1 and 2,000/);
   await assert.rejects(api.postComment("direct-relief", "x".repeat(2001)), /1 and 2,000/);
-  await assert.rejects(api.postComment("unknown", "Hello"), /Unknown charity/);
-  await assert.rejects(api.postComment("toString", "Hello"), /Unknown charity/);
+  for (const charityId of ["", "Direct-Relief", "two words", "-leading", `a${"b".repeat(120)}`, 42]) {
+    await assert.rejects(api.postComment(charityId, "Hello"), /Unknown charity/);
+  }
   assert.equal(calls.length, 0);
 });
 
@@ -73,9 +73,9 @@ test("database errors propagate instead of returning empty success", async () =>
 
 test("comments request a charity-specific page through the privacy-preserving RPC", async () => {
   const { api, calls } = await setup();
-  await api.getComments("nature-conservancy", 20);
+  await api.getComments("581-ein-example", 20);
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
-    ["rpc", "get_charity_comments", { p_charity: "nature-conservancy", p_offset: 20 }],
+    ["rpc", "get_charity_comments", { p_charity: "581-ein-example", p_offset: 20 }],
   ]);
 });
 
@@ -83,12 +83,14 @@ test("likes and favorites insert no forged identity and remove only their target
   const { api, calls } = await setup();
   await api.setCommentLiked("comment-1", true);
   await api.setCommentLiked("comment-1", false);
-  await api.setFavorite("donorschoose", true);
+  await api.setFavorite("donorschoose", true, "  DonorsChoose  ");
+  await api.setFavorite("red-cross", true);
   await api.setFavorite("donorschoose", false);
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
     ["from", "comment_likes"], ["insert", { comment_id: "comment-1" }],
     ["from", "comment_likes"], ["delete"], ["eq", "comment_id", "comment-1"],
-    ["from", "favorites"], ["insert", { charity_id: "donorschoose" }],
+    ["from", "favorites"], ["insert", { charity_id: "donorschoose", charity_name: "DonorsChoose" }],
+    ["from", "favorites"], ["insert", { charity_id: "red-cross", charity_name: null }],
     ["from", "favorites"], ["delete"], ["eq", "charity_id", "donorschoose"],
   ]);
 });
@@ -104,6 +106,91 @@ test("deleting an owned comment confirms the returned row", async () => {
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
     ["from", "comments"], ["delete"], ["eq", "id", "comment-1"], ["select", "id"],
   ]);
+});
+
+test("suggestions trim values, null empty optional fields, and never supply a user ID", async () => {
+  const { api, calls } = await setup();
+  await api.submitSuggestion("  Local Food Bank ", " https://example.org ", "  Helps nearby families. ");
+  await api.submitSuggestion("Another Charity");
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    ["from", "charity_suggestions"],
+    ["insert", { charity_name: "Local Food Bank", website: "https://example.org", details: "Helps nearby families." }],
+    ["from", "charity_suggestions"],
+    ["insert", { charity_name: "Another Charity", website: null, details: null }],
+  ]);
+});
+
+test("invalid suggestions never reach the database", async () => {
+  const { api, calls } = await setup();
+  await assert.rejects(api.submitSuggestion(" \t\n"), /required/);
+  await assert.rejects(api.submitSuggestion(42), /required/);
+  await assert.rejects(api.submitSuggestion("x".repeat(201)), /200/);
+  await assert.rejects(api.submitSuggestion("Charity", "w".repeat(201)), /200/);
+  await assert.rejects(api.submitSuggestion("Charity", "", "d".repeat(1001)), /1,000/);
+  assert.equal(calls.length, 0);
+});
+
+test("suggestion reads and deletes touch only the suggestions table", async () => {
+  const { api, calls } = await setup({ data: [{ id: "suggestion-1" }], error: null });
+  await api.getSuggestions();
+  await api.deleteSuggestion("suggestion-1");
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    ["from", "charity_suggestions"],
+    ["select", "id, charity_name, website, details, created_at"],
+    ["order", "created_at", { ascending: false }],
+    ["from", "charity_suggestions"], ["delete"], ["eq", "id", "suggestion-1"], ["select", "id"],
+  ]);
+});
+
+test("deleting a missing suggestion reports failure", async () => {
+  const { api } = await setup();
+  await assert.rejects(api.deleteSuggestion("suggestion-1"), /already removed/);
+});
+
+test("donations store trimmed name, cent-rounded amount, and date without a user ID", async () => {
+  const { api, calls } = await setup();
+  await api.addDonation("  Direct Relief ", "25.504", "2026-11-20");
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    ["from", "donations"],
+    ["insert", { charity_name: "Direct Relief", amount: 25.5, donated_on: "2026-11-20" }],
+  ]);
+});
+
+test("invalid donations never reach the database", async () => {
+  const { api, calls } = await setup();
+  await assert.rejects(api.addDonation(" ", "10", "2026-11-20"), /required/);
+  await assert.rejects(api.addDonation("x".repeat(201), "10", "2026-11-20"), /200/);
+  for (const amount of ["", "0", "-5", "abc", "1000000.01", Infinity, NaN]) {
+    await assert.rejects(api.addDonation("Charity", amount, "2026-11-20"), /0.01 and 1,000,000/);
+  }
+  for (const date of ["", "today", "11/20/2026", "2026-11-20T00:00:00", undefined]) {
+    await assert.rejects(api.addDonation("Charity", "10", date), /date of the donation/);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("donation reads and deletes touch only the donations table", async () => {
+  const { api, calls } = await setup({ data: [{ id: "donation-1" }], error: null });
+  await api.getDonations();
+  await api.deleteDonation("donation-1");
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    ["from", "donations"],
+    ["select", "id, charity_name, amount, donated_on, created_at"],
+    ["order", "donated_on", { ascending: false }],
+    ["order", "created_at", { ascending: false }],
+    ["from", "donations"], ["delete"], ["eq", "id", "donation-1"], ["select", "id"],
+  ]);
+});
+
+test("deleting a missing donation reports failure and errors propagate", async () => {
+  const { api } = await setup();
+  await assert.rejects(api.deleteDonation("donation-1"), /already removed/);
+  const failure = { message: "Permission denied" };
+  const failing = await setup({ data: null, error: failure });
+  await assert.rejects(failing.api.getDonations(), (error) => error === failure);
+  await assert.rejects(failing.api.getSuggestions(), (error) => error === failure);
+  await assert.rejects(failing.api.addDonation("Charity", "10", "2026-11-20"), (error) => error === failure);
+  await assert.rejects(failing.api.submitSuggestion("Charity"), (error) => error === failure);
 });
 
 test("profile reads request only the current user's public username", async () => {
