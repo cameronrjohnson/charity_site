@@ -7,6 +7,7 @@ const saveButton = document.querySelector("#profile-save");
 const reloadButton = document.querySelector("#profile-reload");
 const settings = document.querySelector("#profile-settings");
 const signIn = document.querySelector("#profile-sign-in");
+const accountLinks = document.querySelector("#account-links");
 const status = document.querySelector("#profile-status");
 let userId;
 let revision = 0;
@@ -83,6 +84,7 @@ function sessionChanged(session) {
   ready = false;
   usernameInput.value = "";
   settings.hidden = !userId;
+  accountLinks.hidden = !userId;
   signIn.hidden = Boolean(userId);
   message("");
   updateControls();
