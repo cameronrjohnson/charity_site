@@ -64,7 +64,6 @@ function addFact(label, value) {
 }
 
 function render(charity) {
-  document.title = `${charity.name} | Charity Finder`;
   nameEl.textContent = charity.name;
   locationEl.textContent = charity.location || "Nonprofit organization";
   const description = charity.description
